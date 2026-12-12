@@ -1,0 +1,274 @@
+:root {
+  font:
+    15px Arial,
+    sans-serif;
+  color: #173b60;
+  background: #f4e8d0;
+  --paper: #fff7e6;
+  --red: #b63a32;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+canvas {
+  width: 100vw;
+  height: 100dvh;
+  display: block;
+}
+header,
+#wind,
+#actions,
+main,
+#notice,
+#error {
+  position: fixed;
+}
+header,
+#wind,
+button,
+.panel,
+footer,
+#actions {
+  display: flex;
+  align-items: center;
+}
+header {
+  top: 4vh;
+  left: 3vw;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+header img {
+  width: 48px;
+}
+h1 {
+  font:
+    bold 30px Georgia,
+    serif;
+  letter-spacing: 3px;
+  margin: 0 0 2px;
+}
+#wind {
+  top: 4vh;
+  right: 3vw;
+  padding: 10px 16px;
+  gap: 10px;
+  border-radius: 30px;
+  background: #fff7e6eb;
+  font-size: 14px;
+}
+#wind svg {
+  width: 26px;
+  color: #177e79;
+}
+#flow {
+  margin-left: 5px;
+}
+main {
+  bottom: 4vh;
+  width: 100%;
+  text-align: center;
+}
+#launch p {
+  font:
+    italic 20px Georgia,
+    serif;
+  color: #18354a;
+  text-shadow: 0 1px 4px #fff7e6;
+  margin: 0 0 16px;
+}
+#launch p span {
+  font:
+    bold 12px Arial,
+    sans-serif;
+  margin-left: 8px;
+}
+.panel {
+  width: min(92vw, 820px);
+  margin: auto;
+  background: var(--paper);
+  border-radius: 14px;
+  border-top: 4px solid #248b88;
+  box-shadow: 0 6px 24px #23373633;
+  justify-content: space-between;
+  padding: 22px 26px;
+  gap: 4%;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+output {
+  float: right;
+  color: #166f6a;
+}
+input {
+  display: block;
+  margin: 12px 0 0;
+  width: 100%;
+  accent-color: #167f7a;
+  cursor: pointer;
+}
+button {
+  font:
+    bold 16px Arial,
+    sans-serif;
+  color: white;
+  background: var(--red);
+  border: 0;
+  border-radius: 8px;
+  padding: 15px 30px;
+  cursor: pointer;
+  gap: 16px;
+  justify-content: center;
+}
+button svg {
+  width: 21px;
+}
+button:hover {
+  filter: brightness(1.12);
+}
+:focus-visible {
+  outline: 3px solid #1f4e8c;
+  outline-offset: 3px;
+}
+footer {
+  margin: 18px auto 0;
+  justify-content: center;
+  gap: 22px;
+  font-size: 13px;
+  color: #142c33;
+  text-shadow: 0 1px 3px #fffb;
+}
+b {
+  display: inline-block;
+  background: #fff7e6db;
+  border-radius: 4px;
+  margin-right: 3px;
+  padding: 3px 6px;
+}
+#flight .panel {
+  font-size: 13px;
+  gap: 12px;
+  max-width: 710px;
+  font-weight: normal;
+  padding: 14px 24px;
+}
+#flight strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 17px;
+}
+#notice,
+#error {
+  left: 50%;
+  top: 23%;
+  transform: translateX(-50%);
+  background: var(--paper);
+  padding: 12px 20px;
+  border-radius: 8px;
+  color: var(--red);
+  font-weight: bold;
+}
+#notice:empty,
+[hidden] {
+  display: none;
+}
+#actions {
+  right: 3vw;
+  top: calc(4vh + 60px);
+  gap: 8px;
+}
+#actions button {
+  padding: 10px 14px;
+  font-size: 14px;
+}
+#reset {
+  background: #1f4e8c;
+}
+@media (max-width: 740px) {
+  header {
+    font-size: 8px;
+    letter-spacing: 1px;
+    gap: 5px;
+  }
+  header img {
+    width: 30px;
+  }
+  h1 {
+    font-size: 17px;
+    letter-spacing: 2px;
+  }
+  #wind {
+    font-size: 12px;
+    padding: 7px 9px;
+    gap: 4px;
+  }
+  #wind svg {
+    width: 17px;
+  }
+  #actions {
+    top: calc(4vh + 44px);
+  }
+  .panel {
+    padding: 14px;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  #start {
+    width: 100%;
+    padding: 10px;
+  }
+  footer {
+    gap: 8px;
+    font-size: 11px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  #launch p {
+    font-size: 16px;
+    margin-bottom: 10px;
+  }
+  #flight .panel {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 10px;
+    font-size: 11px;
+  }
+  #flight strong {
+    font-size: 14px;
+  }
+  #notice {
+    width: max-content;
+    max-width: 90vw;
+  }
+}
+@media (max-height: 530px) {
+  main {
+    bottom: 2vh;
+  }
+  #launch p,
+  footer {
+    display: none;
+  }
+  .panel,
+  #flight .panel {
+    padding: 8px 14px;
+  }
+  #start {
+    width: auto;
+    padding: 10px 20px;
+  }
+  #actions {
+    top: calc(4vh + 52px);
+  }
+}
