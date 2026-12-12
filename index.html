@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HEZARFEN — Uçuş Laboratuvarı</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas aria-label="Uçuş alanı"></canvas>
+    <header>
+      <img src="./mark.svg" alt="" />
+      <div>
+        <h1>HEZARFEN</h1>
+        UÇUŞ LABORATUVARI
+      </div>
+    </header>
+    <div id="wind">
+      <svg
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.3"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 11h12a4 4 0 1 0-4-4M2 16h23a4 4 0 1 0-4-4M6 21h12a4 4 0 1 1-4 4" />
+      </svg>
+      <span>Rüzgâr <strong id="flow"></strong></span>
+    </div>
+    <main>
+      <section id="launch">
+        <p>“İstikbal göklerdedir.” <span>Mustafa Kemal Atatürk</span></p>
+        <div class="panel">
+          <label
+            >Yön <output id="bearing"></output><input type="range" id="heading" value="0"
+          /></label>
+          <label>Açı <output id="angle"></output><input type="range" id="pitch" value="5" /></label>
+          <label
+            >Güç <output id="powerValue"></output><input type="range" id="power" value="55"
+          /></label>
+          <button id="start">
+            Fırlat
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M1 3 23 12 1 21 4 13 16 12 4 11z" />
+            </svg>
+          </button>
+        </div>
+      </section>
+      <section id="flight" hidden>
+        <div class="panel">
+          <div>Mesafe<strong id="range"></strong></div>
+          <div>İrtifa<strong id="altitude"></strong></div>
+          <div>Hava hızı<strong id="speed"></strong></div>
+          <div>Dikey hız<strong id="vertical"></strong></div>
+          <div>Kütle<strong id="mass"></strong></div>
+          <div>Hücum açısı<strong id="alpha"></strong></div>
+        </div>
+        <div id="notice" role="status"></div>
+        <div id="actions">
+          <button id="pause">Duraklat</button><button id="reset">Sıfırla</button>
+        </div>
+      </section>
+      <footer>
+        <span><b>W / S</b> Dal / Yüksel</span><span><b>A / D</b> Sol / Sağ</span
+        ><span><b>Esc</b> Duraklat</span><span><b>R</b> Sıfırla</span>
+      </footer>
+    </main>
+    <p id="error" hidden>Uçuş için WebGL 2 destekli bir tarayıcı gerekiyor.</p>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

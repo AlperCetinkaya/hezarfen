@@ -1,0 +1,24 @@
+{
+  "name": "hezarfen",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings src tests *.ts",
+    "test": "vitest run tests/*.test.ts",
+    "build": "vite build --base=./",
+    "smoke": "playwright test"
+  },
+  "dependencies": { "three": "~0.180.0" },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/three": "~0.180.0",
+    "@types/node": "^24.0.0",
+    "oxlint": "^1.25.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.0",
+    "vitest": "^4.0.0"
+  }
+}
