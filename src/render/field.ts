@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { thermal } from '../sim/wind'
+import { thermal } from '../config/flight'
 
 export function field(scene: THREE.Scene) {
   scene.fog = new THREE.FogExp2(0xffedcd, 0.003)
@@ -100,11 +100,13 @@ export function field(scene: THREE.Scene) {
     transparent: true,
     opacity: 0.76,
   })
-  for (let i = 0; i < 16; i++) {
+  const streaks = 16
+  for (let i = 0; i < streaks; i++) {
     const path = Array.from({ length: 24 }, (_, j) => {
       const theta = i * 2.4 + j * 0.045
       const r = thermal.radius * (0.55 + 0.2 * Math.sin(i))
-      return new THREE.Vector3(r * Math.cos(theta), i * 3 + j * 0.08, r * Math.sin(theta))
+      const height = ((i + j / 36) * thermal.ceiling) / streaks
+      return new THREE.Vector3(r * Math.cos(theta), height, r * Math.sin(theta))
     })
     column.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(path), material))
   }

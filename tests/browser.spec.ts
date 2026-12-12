@@ -17,7 +17,9 @@ test('F06/F07 launch, fly, pause, resume and reset', async ({ page }, testInfo) 
   await expect(range).toHaveText(/^[1-9]\d*,\d m$/)
   await page.screenshot({ path: testInfo.outputPath('flight.png') })
   await page.keyboard.down('s')
-  await expect(page.locator('#notice')).toContainText('Tutunma', { timeout: 15000 })
+  await expect(page.locator('#notice')).toHaveText('Tutunma kaybı · W ile burnu indir', {
+    timeout: 15000,
+  })
   await page.keyboard.up('s')
   await page.keyboard.down('w')
   await expect(page.locator('#notice')).not.toContainText('Tutunma', { timeout: 15000 })

@@ -2,7 +2,9 @@ import { Session } from './game/session'
 import { telemetry } from './game/telemetry'
 import { Keyboard } from './input'
 import { createScene } from './render/scene'
-import { limits, plane, type Launch } from './sim/flight'
+import { limits, thermal } from './config/flight'
+import type { Launch } from './sim/flight'
+import { stallWarning } from './ui/stallWarning'
 import { rad } from './sim/math'
 
 const element = (id: string) => document.getElementById(id)!
@@ -22,7 +24,7 @@ function settings(): Launch {
 
 function run(draw: ReturnType<typeof createScene>) {
   const keyboard = new Keyboard()
-  for (const key of Object.keys(limits) as (keyof Launch)[]) {
+  for (const key of Object.keys(limits) as (keyof typeof limits)[]) {
     const [min, max] = limits[key]
     input(key).min = String(min)
     input(key).max = String(max)
@@ -68,11 +70,11 @@ function run(draw: ReturnType<typeof createScene>) {
     write('vertical', decimal(climb) + ' m/s')
     write('mass', decimal(grams) + ' g')
     write('alpha', decimal(alpha / rad) + '°')
-    let notice = ''
+    let notice = stallWarning(alpha)
     if (mode === 'ended') notice = 'Uçuş bitti'
     else if (mode === 'paused') notice = 'Duraklatıldı'
-    else if (alpha > plane.stall) notice = 'Tutunma kaybı · W ile burnu indir'
-    else if (flow.y > 0.5) notice = 'Termal ↑ ' + decimal(flow.y) + ' m/s'
+    else if (!notice && flow.y > thermal.indicatorThreshold)
+      notice = 'Termal ↑ ' + decimal(flow.y) + ' m/s'
     write('notice', notice)
   }
   keyboard.listen(togglePause, reset, start)

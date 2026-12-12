@@ -1,16 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import {
-  aerodynamics,
-  coefficients,
-  dt,
-  launch,
-  neutral,
-  plane,
-  step,
-  type Flight,
-} from '../src/sim/flight'
+import { dt, keyboardSensitivity, plane, stabilization, thermal } from '../src/config/flight'
+import { describe, expect, it, vi } from 'vitest'
+import { Keyboard } from '../src/input'
+import { aerodynamics, coefficients, launch, neutral, step, type Flight } from '../src/sim/flight'
 import { attitude, dot, length, rad, sub, vec } from '../src/sim/math'
 import { calm, weather } from '../src/sim/wind'
+import { stallWarning } from '../src/ui/stallWarning'
 import { Session } from '../src/game/session'
 import { telemetry } from '../src/game/telemetry'
 
@@ -133,7 +127,7 @@ it('F05 tailwind extends ground range and headwind shortens it', () => {
 
 it('F06 banks in both directions, turns and returns to trim', () => {
   for (const sign of [-1, 1]) {
-    const turn = fly(fly(initial, 240), 90, 0, sign * 0.53)
+    const turn = fly(fly(initial, 240), 90, 0, sign * keyboardSensitivity.bank)
     expect(sign * turn.velocity.x).toBeGreaterThan(1)
     expect(sign * turn.bank).toBeGreaterThan(0.4)
     expect(fly(turn, 120).bank).toBeCloseTo(0, 2)
@@ -175,4 +169,80 @@ it('F04 stays finite and dissipative under changing pitch and bank', () => {
     s = next
   }
   expect(maximum).toBeLessThan(1e-10)
+})
+
+it.each([
+  [1, 'Tutunma kaybı · W ile burnu indir'],
+  [-1, 'Tutunma kaybı · S ile burnu kaldır'],
+] as const)('F04 gives recovery guidance past the lift peak for sign %i', (sign, warning) => {
+  const peak = sign * plane.stall
+  expect(stallWarning(peak)).toBe('')
+  expect(stallWarning(peak * 0.99)).toBe('')
+  const { alpha } = aerodynamics(attitude(0, peak + sign * rad, 0), vec(0, 0, 4))
+  expect(Math.abs(coefficients(alpha).cl)).toBeLessThan(Math.abs(coefficients(peak).cl))
+  expect(stallWarning(alpha)).toBe(warning)
+})
+
+it('F05 smoothly fades only vertical wind to zero at the thermal ceiling', () => {
+  const wind = weather(42)
+  const { x, z, fadeStart, ceiling, strength } = thermal
+  const sample = (fraction: number) =>
+    wind(vec(x, fadeStart + fraction * (ceiling - fadeStart), z), 3)
+  const base = sample(0)
+  expect(sample(-0.1)).toEqual(base)
+  expect(base.y).toBe(strength)
+  expect(sample(0.001).y).toBeCloseTo(strength, 4)
+  expect(sample(0.25).y).toBeCloseTo(strength * 0.84375, 10)
+  expect(sample(0.5)).toEqual({ ...base, y: strength / 2 })
+  expect(sample(0.999).y).toBeCloseTo(0, 4)
+  expect(sample(1)).toEqual({ ...base, y: 0 })
+  expect(sample(2)).toEqual(sample(1))
+})
+
+it('F06 limits angular acceleration and returns to configured trim', () => {
+  const next = step(initial, keyboardSensitivity, calm)
+  expect(next.rates.x).toBeCloseTo(stabilization.pitch.acceleration * dt, 12)
+  expect(next.rates.z).toBeCloseTo(stabilization.roll.acceleration * dt, 12)
+  expect(fly(next, 240).pitch).toBeCloseTo(stabilization.trim, 5)
+})
+
+it('F07 tracks displacement from each launch, independent of world coordinates and altitude', () => {
+  const origin = { x: -120, z: 85 }
+  const session = new Session({ ...settings, origin }, calm)
+  expect(telemetry(session.current, calm).distance).toBe(0)
+  origin.x = 90
+  session.start()
+  session.advance(0.1, () => neutral)
+  const displaced = { ...session.current, position: vec(-117, 12, 81) }
+  expect(telemetry(displaced, calm).distance).toBe(5)
+  session.reset({ ...settings, origin })
+  expect(session.current.position.x).toBe(90)
+  expect(telemetry(session.current, calm).distance).toBe(0)
+  expect(() => launch({ ...settings, origin: { x: NaN, z: 0 } })).toThrow(RangeError)
+})
+
+it('F06 applies keyboard sensitivity symmetrically and cancels opposite inputs', () => {
+  const target = new EventTarget()
+  vi.stubGlobal('window', target)
+  try {
+    const keys = new Keyboard()
+    keys.listen(vi.fn(), vi.fn(), vi.fn())
+    const press = (code: string) =>
+      target.dispatchEvent(Object.assign(new Event('keydown'), { code }))
+    press('KeyD')
+    press('KeyS')
+    expect(keys.read()).toEqual(keyboardSensitivity)
+    press('KeyA')
+    press('KeyW')
+    expect(keys.read()).toEqual(neutral)
+    keys.clear()
+    press('KeyA')
+    press('KeyW')
+    expect(keys.read()).toEqual({
+      pitch: -keyboardSensitivity.pitch,
+      bank: -keyboardSensitivity.bank,
+    })
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

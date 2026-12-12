@@ -1,3 +1,4 @@
+import { keyboardSensitivity } from './config/flight'
 import type { Command } from './sim/flight'
 
 export class Keyboard {
@@ -5,10 +6,13 @@ export class Keyboard {
 
   clear = () => this.keys.clear()
 
+  private axis(positive: string, negative: string) {
+    return Number(this.keys.has(positive)) - Number(this.keys.has(negative))
+  }
+
   read = (): Command => ({
-    pitch: Number(this.keys.has('KeyS')) - Number(this.keys.has('KeyW')),
-    // A sustained full 55° bank is very tight at paper-plane speeds.
-    bank: 0.53 * (Number(this.keys.has('KeyD')) - Number(this.keys.has('KeyA'))),
+    pitch: keyboardSensitivity.pitch * this.axis('KeyS', 'KeyW'),
+    bank: keyboardSensitivity.bank * this.axis('KeyD', 'KeyA'),
   })
 
   listen(togglePause: () => void, reset: () => void, launch: () => void) {

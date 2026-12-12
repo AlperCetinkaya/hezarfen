@@ -1,4 +1,5 @@
-import { dt, launch, step, type Command, type Flight, type Launch } from '../sim/flight'
+import { dt, maxStepsPerFrame, windConfig } from '../config/flight'
+import { launch, step, type Command, type Flight, type Launch } from '../sim/flight'
 import { lerp } from '../sim/math'
 import { weather, type Wind } from '../sim/wind'
 
@@ -12,7 +13,7 @@ export class Session {
 
   constructor(
     settings: Launch,
-    readonly wind: Wind = weather(42),
+    readonly wind: Wind = weather(windConfig.seed),
   ) {
     this.current = this.previous = launch(settings)
   }
@@ -36,7 +37,7 @@ export class Session {
 
   advance(elapsed: number, read: () => Command) {
     if (this.mode !== 'flying') return
-    this.remaining = Math.min(this.remaining + elapsed, 12 * dt)
+    this.remaining = Math.min(this.remaining + elapsed, maxStepsPerFrame * dt)
     while (this.remaining + 1e-12 >= dt) {
       this.remaining = Math.max(0, this.remaining - dt)
       this.previous = this.current
